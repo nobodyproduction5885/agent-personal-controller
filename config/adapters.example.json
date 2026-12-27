@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "adapters": [
+    {
+      "id": "planner-aido",
+      "name": "Planner Aido local test adapter",
+      "endpoint": "apc-planner-aido",
+      "processPatterns": ["planner-aido"],
+      "titlePatterns": ["Planner Aido"],
+      "actions": [
+        {
+          "id": "planner.task.create",
+          "title": "Create task",
+          "description": "Create a task through the application's local deterministic test bridge.",
+          "destructive": false,
+          "readOnly": false,
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "bucketId": { "type": "string" }
+            },
+            "required": ["title", "bucketId"],
+            "additionalProperties": false
+          }
+        }
+      ]
+    }
+  ]
+}

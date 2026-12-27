@@ -1,0 +1,91 @@
+<Window x:Class="AgentPersonalController.TestFixture.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:automation="clr-namespace:System.Windows.Automation;assembly=PresentationCore"
+        Title="APC Demo Target - Native Pattern Fixture" Width="720" Height="720"
+        WindowStartupLocation="CenterScreen" ShowActivated="False">
+  <Grid Margin="20">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <TextBlock Grid.Row="0" FontSize="20" FontWeight="SemiBold" Text="APC deterministic background-action fixture"/>
+    <Grid Grid.Row="1" Margin="0,16,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="2*"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+      <TextBox Grid.Column="0" Height="36"
+               automation:AutomationProperties.AutomationId="FixtureText"
+               automation:AutomationProperties.Name="Fixture writable text" Text="initial fixture text"/>
+      <PasswordBox Grid.Column="1" Margin="12,0,0,0" Height="36" Password="synthetic-fixture-only"
+                   automation:AutomationProperties.AutomationId="FixturePassword"
+                   automation:AutomationProperties.Name="Synthetic fixture password"/>
+    </Grid>
+
+    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,14,0,0">
+      <Button x:Name="SafeButton" Width="150" Height="36"
+              automation:AutomationProperties.AutomationId="SafeInvoke"
+              automation:AutomationProperties.Name="Safe invoke button"
+              Click="SafeButton_Click">Safe invoke</Button>
+      <CheckBox x:Name="FixtureToggle" Margin="20,8,0,0"
+                automation:AutomationProperties.AutomationId="FixtureToggle"
+                automation:AutomationProperties.Name="Fixture toggle"
+                Checked="FixtureToggle_Changed"
+                Unchecked="FixtureToggle_Changed"
+                Indeterminate="FixtureToggle_Changed">Fixture toggle</CheckBox>
+    </StackPanel>
+
+    <StackPanel Grid.Row="3" Margin="0,12,0,0">
+      <TextBlock x:Name="FixtureState"
+                 automation:AutomationProperties.AutomationId="FixtureState"
+                 Text="Safe invoke count: 0"/>
+      <TextBlock x:Name="FixturePatternState" Margin="0,4,0,0" Foreground="DimGray"
+                 automation:AutomationProperties.AutomationId="FixturePatternState"
+                 Text="Toggle=Off; Selection=none; Tree=Collapsed; Scroll=0.00"/>
+    </StackPanel>
+
+    <Grid Grid.Row="4" Margin="0,14,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+      <ListBox x:Name="FixtureList" Grid.Column="0" Height="120"
+               automation:AutomationProperties.AutomationId="FixtureList"
+               SelectionChanged="FixtureList_SelectionChanged">
+        <ListBoxItem automation:AutomationProperties.AutomationId="FixtureListItemA">Fixture item A</ListBoxItem>
+        <ListBoxItem automation:AutomationProperties.AutomationId="FixtureListItemB">Fixture item B</ListBoxItem>
+      </ListBox>
+      <TreeView Grid.Column="1" Margin="14,0,0,0" Height="120"
+                automation:AutomationProperties.AutomationId="FixtureTree">
+        <TreeViewItem x:Name="FixtureTreeParent" Header="Fixture tree parent"
+                      automation:AutomationProperties.AutomationId="FixtureTreeParent"
+                      Expanded="FixtureTree_ExpandedOrCollapsed"
+                      Collapsed="FixtureTree_ExpandedOrCollapsed">
+          <TreeViewItem Header="Fixture tree child"
+                        automation:AutomationProperties.AutomationId="FixtureTreeChild"/>
+        </TreeViewItem>
+      </TreeView>
+    </Grid>
+
+    <ScrollViewer x:Name="FixtureScroll" Grid.Row="5" Margin="0,14,0,0" Height="260"
+                  VerticalScrollBarVisibility="Visible"
+                  automation:AutomationProperties.AutomationId="FixtureScroll"
+                  automation:AutomationProperties.Name="Fixture scroll region"
+                  ScrollChanged="FixtureScroll_ScrollChanged">
+      <StackPanel>
+        <TextBlock Text="Scrollable fixture region" FontWeight="SemiBold"/>
+        <ItemsControl ItemsSource="{Binding ScrollRows}"/>
+      </StackPanel>
+    </ScrollViewer>
+
+    <TextBlock Grid.Row="6" Margin="0,14,0,0" Foreground="Gray"
+               Text="This synthetic fixture exposes semantic UI Automation patterns without requesting foreground focus."/>
+  </Grid>
+</Window>

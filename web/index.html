@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Agent Personal Controller</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">AP</div>
+        <div class="brand-text">
+          <strong>agent<wbr>-personal<wbr>-controller</strong>
+          <span>Local semantic control plane</span>
+        </div>
+      </div>
+
+      <div class="session-state-block">
+        <span class="eyebrow">SESSION</span>
+        <span id="sidebar-status" class="status-pill neutral">NO SESSION</span>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="control"><span class="nav-icon">◉</span>Current Session</button>
+        <button class="nav-item" data-view="targets"><span class="nav-icon">⌖</span>Targets</button>
+        <button class="nav-item" data-view="workflows"><span class="nav-icon">◇</span>Workflows</button>
+        <button class="nav-item" data-view="logs"><span class="nav-icon">≡</span>Evidence</button>
+        <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span>Settings</button>
+        <button class="nav-item" data-view="help"><span class="nav-icon">?</span>Help</button>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+      <button id="open-demo" class="secondary-button full-width">Open Demo Target</button>
+      <button id="end-session" class="danger-button full-width" disabled>End Session</button>
+      <div class="sidebar-footer">
+        <span class="live-dot"></span>
+        <span id="bridge-name">Connecting…</span>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <section id="auth-gate" class="auth-gate hidden" aria-live="polite">
+        <div class="auth-card">
+          <div class="brand-mark large">AP</div>
+          <h1>Local controller token required</h1>
+          <p>Open the dashboard URL printed by the server, or paste the token from <code>.data/runtime.json</code>.</p>
+          <label for="token-input">Local token</label>
+          <input id="token-input" type="password" autocomplete="off" spellcheck="false">
+          <button id="save-token" class="primary-button">Connect</button>
+        </div>
+      </section>
+
+      <div id="workspace">
+        <header class="topbar">
+          <div>
+            <h1 id="page-title">Controller</h1>
+            <p id="page-subtitle">Virtual navigation and Windows UI Automation without global input injection.</p>
+          </div>
+          <div class="topbar-actions">
+            <button id="refresh-all" class="icon-button" title="Refresh all state" aria-label="Refresh all state">↻</button>
+            <button id="pause-resume" class="secondary-button" disabled>Pause</button>
+          </div>
+        </header>
+
+        <section id="view-control" class="view active">
+          <div class="status-grid">
+            <article class="metric-card">
+              <span class="metric-label">TARGET APPLICATION</span>
+              <strong id="metric-target">None</strong>
+              <small id="metric-pid">Select a target to begin</small>
+            </article>
+            <article class="metric-card wide">
+              <span class="metric-label">SESSION ID</span>
+              <strong id="metric-session">—</strong>
+              <small id="metric-started">Not started</small>
+            </article>
+            <article class="metric-card">
+              <span class="metric-label">MODE</span>
+              <strong class="safe-value">SEMANTIC</strong>
+              <small>Virtual cursor + UIA</small>
+            </article>
+            <article class="metric-card">
+              <span class="metric-label">HUMAN INPUT</span>
+              <strong class="safe-value">UNTOUCHED</strong>
+              <small>No global injection</small>
+            </article>
+            <article class="metric-card">
+              <span class="metric-label">EVIDENCE</span>
+              <strong class="safe-value">RECORDING</strong>
+              <small id="metric-actions">0 actions</small>
+            </article>
+          </div>
+
+          <div id="session-fault-banner" class="safety-fault-banner hidden" role="alert">
+            <strong>Safety fault — session locked</strong>
+            <span id="session-fault-message">End this session and start a newly approved session. Resume is disabled.</span>
+          </div>
+
+          <div id="empty-session" class="empty-session">
+            <div>
+              <span class="empty-symbol">⌖</span>
+              <h2>Select an approved target</h2>
+              <p>The controller acts through accessibility patterns and registered workflows. Your real pointer and keyboard remain available.</p>
+              <button class="primary-button" data-jump="targets">Choose target</button>
+            </div>
+          </div>
+
+          <div id="session-console" class="console-grid hidden">
+            <section class="panel tree-panel">
+              <div class="panel-header">
+                <div>
+                  <span class="panel-title">ACCESSIBILITY TREE</span>
+                  <span id="tree-count" class="panel-meta">0 controls</span>
+                </div>
+              </div>
+              <div class="search-box">
+                <span aria-hidden="true">⌕</span>
+                <input id="tree-search" type="search" placeholder="Search controls" aria-label="Search accessibility controls">
+              </div>
+              <div id="accessibility-tree" class="tree-list" role="listbox" aria-label="Accessibility elements"></div>
+            </section>
+
+            <section class="panel target-panel">
+              <div class="panel-header">
+                <div>
+                  <span class="panel-title">TARGET VIEW</span>
+                  <span id="capture-time" class="panel-meta">No frame</span>
+                </div>
+                <div class="panel-actions">
+                  <button id="observe" class="mini-button">Observe</button>
+                  <button id="inspect" class="mini-button">Inspect</button>
+                </div>
+              </div>
+              <div id="target-frame" class="target-frame">
+                <img id="target-image" alt="Captured target window with virtual cursor and selected-control overlay">
+                <div id="frame-placeholder" class="frame-placeholder">No target frame available.</div>
+              </div>
+              <div class="focus-actions">
+                <article class="focus-card">
+                  <span class="metric-label">VIRTUAL FOCUS</span>
+                  <strong id="focus-name">No control selected</strong>
+                  <small id="focus-details">Observe the target to build the accessibility map.</small>
+                </article>
+                <article class="action-pad">
+                  <span class="metric-label">AVAILABLE ACTIONS</span>
+                  <div class="action-grid">
+                    <button data-command="activate" class="action-button accent">Activate</button>
+                    <button id="set-text-action" class="action-button">Set Text</button>
+                    <button data-command="scroll-down" class="action-button">Scroll</button>
+                    <button data-command="previous" class="action-button">← Previous</button>
+                    <button data-command="next" class="action-button">Next →</button>
+                    <button data-command="up" class="action-button">↑ Up</button>
+                    <button data-command="down" class="action-button">↓ Down</button>
+                    <button data-command="inspect" class="action-button">Inspect</button>
+                  </div>
+                </article>
+              </div>
+            </section>
+
+            <section class="panel log-panel">
+              <div class="panel-header">
+                <div>
+                  <span class="panel-title">COMMAND LOG</span>
+                  <span class="panel-meta">Newest first</span>
+                </div>
+                <button id="refresh-logs" class="mini-button">Refresh</button>
+              </div>
+              <div id="command-log" class="command-log"></div>
+            </section>
+
+            <section class="panel command-panel">
+              <div class="panel-header">
+                <div>
+                  <span class="panel-title">AGENT COMMAND INTERFACE</span>
+                  <span class="panel-meta">Same contract used by CLI and MCP</span>
+                </div>
+              </div>
+              <div class="command-workbench">
+                <div>
+                  <label for="command-json">Command JSON</label>
+                  <textarea id="command-json" spellcheck="false">{
+  "command": "inspect"
+}</textarea>
+                  <div class="button-row">
+                    <button id="send-command" class="primary-button">Send command</button>
+                    <button id="command-observe" class="secondary-button">Observe</button>
+                    <button id="copy-response" class="secondary-button">Copy response</button>
+                  </div>
+                </div>
+                <div>
+                  <label for="command-response">Response</label>
+                  <pre id="command-response" tabindex="0">No command sent.</pre>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section id="view-targets" class="view">
+          <div class="section-heading">
+            <div><h2>Available windows</h2><p>Denied targets cannot be approved. Unlisted targets require one short-lived human approval.</p></div>
+            <button id="refresh-targets" class="secondary-button">Refresh targets</button>
+          </div>
+          <div id="target-list" class="target-list"></div>
+        </section>
+
+        <section id="view-workflows" class="view">
+          <div class="section-heading">
+            <div><h2>Registered workflows</h2><p>Named sequences provide deterministic control when raw visual actions are unnecessary.</p></div>
+            <button id="reload-workflows" class="secondary-button">Reload catalog</button>
+          </div>
+          <div id="workflow-list" class="workflow-list"></div>
+          <div class="section-heading adapter-heading">
+            <div><h2>Application adapter actions</h2><p>App-native actions travel over local named pipes and use registered JSON schemas.</p></div>
+            <button id="reload-adapters" class="secondary-button">Reload adapters</button>
+          </div>
+          <div id="adapter-action-list" class="workflow-list"></div>
+        </section>
+
+        <section id="view-logs" class="view">
+          <div class="section-heading">
+            <div><h2>Evidence ledger</h2><p>Actions, target identity, route, result, and screenshots are stored locally.</p></div>
+            <button id="refresh-evidence" class="secondary-button">Refresh evidence</button>
+          </div>
+          <div class="panel evidence-table-panel">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Time</th><th>Type</th><th>Command</th><th>Route</th><th>Result</th><th>Message</th></tr></thead>
+                <tbody id="evidence-table"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-settings" class="view">
+          <div class="section-heading"><div><h2>Runtime and policy</h2><p>Edit JSON config before starting the server. Shutdown is the only mutating control on this page.</p></div><button id="stop-controller" class="danger-button">Stop controller</button></div>
+          <div id="settings-grid" class="settings-grid"></div>
+        </section>
+
+        <section id="view-help" class="view">
+          <div class="help-layout">
+            <article class="panel help-card">
+              <h2>What this controller guarantees</h2>
+              <ul>
+                <li>No global mouse movement or clicks are generated.</li>
+                <li>No global keyboard events are generated.</li>
+                <li>Agent coordinates map to a synthetic cursor and accessible controls.</li>
+                <li>Unsupported actions stop instead of silently taking foreground control.</li>
+                <li>Password and protected targets are blocked by policy.</li>
+              </ul>
+            </article>
+            <article class="panel help-card">
+              <h2>Controller shortcuts</h2>
+              <dl class="shortcut-list">
+                <div><dt>Tab</dt><dd>Next dashboard control</dd></div>
+                <div><dt>Click target frame</dt><dd>Move virtual cursor and select mapped control</dd></div>
+                <div><dt>Observe</dt><dd>Refresh tree and target-only capture</dd></div>
+                <div><dt>Pause</dt><dd>Reject all session actions until resumed</dd></div>
+                <div><dt>End session</dt><dd>Immediately invalidate the active session</dd></div>
+              </dl>
+            </article>
+            <article class="panel help-card span-two">
+              <h2>Compatibility levels</h2>
+              <div class="compatibility-grid">
+                <div><strong>A — Native semantic</strong><p>Accessible controls expose Invoke, Value, Selection, Toggle, and Scroll patterns.</p></div>
+                <div><strong>B — App adapter</strong><p>A registered application command performs the operation deterministically.</p></div>
+                <div><strong>C — Workflow</strong><p>A bounded named sequence combines known semantic operations.</p></div>
+                <div><strong>Unsupported</strong><p>Raw canvas, drag, protected desktop, and undocumented input paths fail closed.</p></div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <dialog id="text-dialog">
+    <form method="dialog" class="dialog-card">
+      <div>
+        <span class="panel-title">SET ACCESSIBLE VALUE</span>
+        <h2 id="text-dialog-title">Selected text field</h2>
+      </div>
+      <label for="text-value">Value</label>
+      <textarea id="text-value" rows="5"></textarea>
+      <div class="dialog-actions">
+        <button value="cancel" class="secondary-button">Cancel</button>
+        <button id="confirm-set-text" value="default" class="primary-button">Set value</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="/app.js" defer></script>
+</body>
+</html>

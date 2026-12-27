@@ -1,0 +1,22 @@
+:root { color-scheme: dark; --bg:#090e16; --surface:#111a27; --surface2:#172336; --line:#2b3b52; --text:#eff5ff; --muted:#9aa9bd; --accent:#38d77d; --danger:#ef554c; font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif; }
+* { box-sizing:border-box; }
+body { margin:0; min-height:100vh; background:radial-gradient(circle at 75% 0,rgba(49,100,160,.18),transparent 34%),var(--bg); color:var(--text); }
+button,input,select { font:inherit; }
+button { cursor:pointer; }
+.app-header { min-height:72px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:20px; padding:12px 24px; background:rgba(9,14,22,.88); }
+.app-header > div { display:flex; align-items:center; gap:11px; }
+.logo { width:38px;height:38px;border-radius:9px;display:grid;place-items:center;font-size:12px;font-weight:850;background:linear-gradient(145deg,#2684ff,#7157e8); }
+.app-header strong,.app-header small { display:block; }.app-header strong{font-size:14px}.app-header small{color:var(--muted);font-size:10px;margin-top:2px}.app-header output{font-size:11px;color:#7feaa8;background:rgba(56,215,125,.12);border:1px solid rgba(56,215,125,.25);padding:7px 10px;border-radius:6px;}
+main { max-width:1180px;margin:0 auto;padding:24px; }
+.intro { display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:22px; }.intro h1{font-size:25px;margin:0 0 7px;letter-spacing:-.025em}.intro p{color:var(--muted);max-width:700px;margin:0;font-size:13px;}
+.toolbar,.board { background:linear-gradient(180deg,var(--surface),#0e1723);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 48px rgba(0,0,0,.23); }
+.toolbar { display:grid;grid-template-columns:1.15fr 1.55fr .8fr auto;gap:12px;align-items:end;padding:17px;margin-bottom:13px; }
+.field span,.compact-field span { display:block;color:#becadd;font-size:10px;font-weight:700;letter-spacing:.04em;margin-bottom:6px; }
+input,select { width:100%;height:40px;border:1px solid #354a65;border-radius:7px;background:#0b131f;color:var(--text);padding:0 11px;outline:none; }
+input:focus,select:focus,button:focus-visible { outline:3px solid rgba(73,167,255,.48);outline-offset:2px; }
+.primary,.secondary,.delete-button { min-height:40px;border-radius:7px;padding:0 16px;color:white;font-weight:700;border:1px solid transparent; }.primary{background:linear-gradient(180deg,#2fc86f,#1e9d54);border-color:#42d982}.secondary{background:#1b293b;border-color:#344961}.delete-button{min-height:32px;background:transparent;border-color:#5a3335;color:#ff9791;font-size:10px;}.delete-button:hover{background:rgba(239,85,76,.12)}
+.board { overflow:hidden; }.board-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 18px;border-bottom:1px solid var(--line)}.board-heading h2{font-size:16px;margin:0}.board-heading p{color:var(--muted);font-size:10px;margin:2px 0 0}.compact-field{display:flex;align-items:center;gap:8px}.compact-field span{margin:0}.compact-field select{height:32px;width:140px;font-size:11px}
+ul { list-style:none;margin:0;padding:8px;max-height:480px;overflow:auto; }
+.task { display:grid;grid-template-columns:20px minmax(0,1fr) auto auto;align-items:center;gap:12px;border:1px solid transparent;border-bottom-color:#223148;padding:13px 11px;border-radius:7px; }.task:hover{background:var(--surface2);border-color:#304660}.task.compact{padding-block:7px}.task input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}.task-title{display:block;font-size:13px;font-weight:650}.task-meta{display:block;color:var(--muted);font-size:10px;margin-top:3px}.bucket{color:#bad0ed;background:#1a2a40;border:1px solid #314861;border-radius:5px;padding:5px 8px;font-size:9px;font-weight:750}.task.completed .task-title{text-decoration:line-through;color:#7d8ba0}.empty-state{text-align:center;color:var(--muted);padding:55px 20px}.empty-state[hidden]{display:none}
+footer { max-width:1180px;margin:0 auto;padding:10px 24px 24px;display:flex;justify-content:space-between;gap:20px;color:#718198;font-size:9.5px; }
+@media(max-width:800px){.toolbar{grid-template-columns:1fr 1fr}.search-field,.title-field{grid-column:span 2}.intro{align-items:flex-start;flex-direction:column}.app-header{align-items:flex-start;flex-direction:column}.task{grid-template-columns:20px minmax(0,1fr) auto}.delete-button{grid-column:2/-1;justify-self:start}footer{flex-direction:column}}

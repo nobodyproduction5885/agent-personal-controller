@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "agent-personal-controller": {
+      "command": "node",
+      "args": ["C:/ABSOLUTE/PATH/agent-personal-controller/dist/mcp/server.js"],
+      "env": {
+        "APC_RUNTIME": "C:/ABSOLUTE/PATH/agent-personal-controller/.data/runtime.json"
+      }
+    }
+  }
+}

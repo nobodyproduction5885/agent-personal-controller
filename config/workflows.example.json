@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "workflows": [
+    {
+      "id": "demo.create-task",
+      "name": "Create a demo task",
+      "description": "Creates one synthetic task in the bundled APC Demo Target without global mouse or keyboard input.",
+      "targetTitlePatterns": ["APC Demo Target", "Mock Planner Aido"],
+      "destructive": false,
+      "inputs": {
+        "title": { "type": "string", "required": true, "default": "APC synthetic test task" }
+      },
+      "steps": [
+        { "command": "observe" },
+        { "command": "select", "selector": { "automationId": "task-title" } },
+        { "command": "set_text", "text": "${title}" },
+        { "command": "select", "selector": { "automationId": "create-task" } },
+        { "command": "activate" },
+        { "command": "wait", "milliseconds": 300 },
+        { "command": "observe" }
+      ]
+    },
+    {
+      "id": "universal.snapshot",
+      "name": "Capture current target state",
+      "description": "Refreshes the accessibility tree and saves an evidence screenshot.",
+      "destructive": false,
+      "steps": [
+        { "command": "observe" }
+      ]
+    }
+  ]
+}

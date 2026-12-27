@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "bindings": [
+    { "deviceId": "*", "control": "pause", "event": "pressed", "action": "pause-all" },
+    { "deviceId": "*", "control": "resume", "event": "pressed", "action": "resume-all" },
+    { "deviceId": "*", "control": "dashboard", "event": "pressed", "action": "open-dashboard" },
+    { "deviceId": "*", "control": "emergency-end", "event": "held", "action": "end-all" }
+  ]
+}

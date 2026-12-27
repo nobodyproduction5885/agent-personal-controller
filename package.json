@@ -1,0 +1,31 @@
+{
+  "name": "agent-personal-controller",
+  "version": "0.1.0-pre-github",
+  "private": true,
+  "description": "Windows-local virtual controller and semantic UI harness for computer-use agents.",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=24.0.0 <25.0.0"
+  },
+  "scripts": {
+    "clean": "node scripts/clean.mjs",
+    "build": "tsc -p tsconfig.json",
+    "check": "tsc -p tsconfig.json --noEmit",
+    "test": "node dist/tests/run.js",
+    "test:acceptance-identity": "node --test scripts/tests/agentaccess-acceptance-identity.test.mjs",
+    "start": "node dist/server/server.js",
+    "start:mock": "node scripts/start-mock.mjs",
+    "mcp": "node dist/mcp/server.js",
+    "cli": "node dist/cli/client.js",
+    "validate": "npm run clean && npm run build && npm run safety:scan && npm run privacy:scan && npm test && npm run test:acceptance-identity",
+    "safety:scan": "node scripts/verify-no-input-injection.mjs",
+    "package:verify": "node scripts/verify-package.mjs && node scripts/verify-manifest.mjs",
+    "privacy:scan": "node scripts/verify-no-secrets.mjs",
+    "manifest:generate": "node scripts/generate-manifest.mjs",
+    "manifest:verify": "node scripts/verify-manifest.mjs"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2"
+  },
+  "license": "SEE LICENSE IN LICENSE"
+}

@@ -1,0 +1,11 @@
+[
+  { "type": "screenshot" },
+  { "type": "move", "x": 275, "y": 176 },
+  { "type": "click", "x": 275, "y": 176, "button": "left" },
+  { "type": "keypress", "keys": ["CTRL", "A"] },
+  { "type": "type", "text": "APC synthetic task from computer actions" },
+  { "type": "move", "x": 792, "y": 176 },
+  { "type": "click", "x": 792, "y": 176, "button": "left" },
+  { "type": "wait" },
+  { "type": "screenshot" }
+]

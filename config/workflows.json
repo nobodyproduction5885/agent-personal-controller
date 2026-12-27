@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "workflows": [
+    {
+      "id": "demo.create-task",
+      "name": "Create a demo task",
+      "description": "Creates one synthetic task in the bundled APC Demo Target without global mouse or keyboard input.",
+      "targetTitlePatterns": [
+        "APC Demo Target",
+        "Mock Planner Aido"
+      ],
+      "destructive": false,
+      "inputs": {
+        "title": {
+          "type": "string",
+          "required": true,
+          "default": "APC synthetic test task"
+        }
+      },
+      "steps": [
+        {
+          "command": "observe"
+        },
+        {
+          "command": "select",
+          "selector": {
+            "automationId": "task-title"
+          }
+        },
+        {
+          "command": "set_text",
+          "text": "${title}"
+        },
+        {
+          "command": "select",
+          "selector": {
+            "automationId": "create-task"
+          }
+        },
+        {
+          "command": "activate"
+        },
+        {
+          "command": "wait",
+          "milliseconds": 300
+        },
+        {
+          "command": "observe"
+        },
+        {
+          "command": "wait_for",
+          "selector": {
+            "nameContains": "${title}"
+          },
+          "condition": "exists",
+          "timeoutMs": 5000,
+          "intervalMs": 200
+        }
+      ]
+    },
+    {
+      "id": "universal.snapshot",
+      "name": "Capture current target state",
+      "description": "Refreshes the accessibility tree and saves an evidence screenshot.",
+      "destructive": false,
+      "steps": [
+        {
+          "command": "observe"
+        }
+      ]
+    },
+    {
+      "id": "demo.search-tasks",
+      "name": "Search synthetic tasks",
+      "description": "Set the demo search field and verify it contains the requested filter.",
+      "targetTitlePatterns": [
+        "APC Demo Target",
+        "Mock Planner Aido"
+      ],
+      "destructive": false,
+      "inputs": {
+        "query": {
+          "type": "string",
+          "required": true
+        }
+      },
+      "steps": [
+        {
+          "command": "observe"
+        },
+        {
+          "command": "select",
+          "selector": {
+            "automationId": "search"
+          }
+        },
+        {
+          "command": "set_text",
+          "text": "${query}"
+        },
+        {
+          "command": "wait_for",
+          "selector": {
+            "automationId": "search"
+          },
+          "condition": "value_equals",
+          "expected": "${query}",
+          "timeoutMs": 3000
+        }
+      ]
+    },
+    {
+      "id": "notepad.set-synthetic-text",
+      "name": "Set synthetic Notepad text",
+      "description": "Find the first writable Edit control and set a supplied synthetic value.",
+      "targetProcessPatterns": [
+        "notepad"
+      ],
+      "targetTitlePatterns": [
+        "Notepad"
+      ],
+      "destructive": false,
+      "inputs": {
+        "text": {
+          "type": "string",
+          "required": true
+        }
+      },
+      "steps": [
+        {
+          "command": "observe"
+        },
+        {
+          "command": "select",
+          "selector": {
+            "controlType": "Edit",
+            "index": 0
+          }
+        },
+        {
+          "command": "set_text",
+          "text": "${text}"
+        },
+        {
+          "command": "wait_for",
+          "selector": {
+            "controlType": "Edit",
+            "index": 0
+          },
+          "condition": "value_equals",
+          "expected": "${text}",
+          "timeoutMs": 5000
+        }
+      ]
+    }
+  ]
+}
